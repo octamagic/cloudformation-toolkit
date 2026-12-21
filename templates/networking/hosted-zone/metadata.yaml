@@ -1,0 +1,5 @@
+# Catalog metadata — consumed by scripts/gen_catalog.py to build the tables in
+# the root README.md.
+group: networking
+status: experimental
+summary: Public Route 53 zone, typically a subdomain delegated from a parent domain hosted elsewhere

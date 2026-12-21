@@ -1,0 +1,6 @@
+[
+  { "ParameterKey": "NamePrefix", "ParameterValue": "example-app" },
+  { "ParameterKey": "Environment", "ParameterValue": "dev" },
+  { "ParameterKey": "ZoneName", "ParameterValue": "app.example.com" },
+  { "ParameterKey": "ZoneComment", "ParameterValue": "Delegated from Cloudflare" }
+]

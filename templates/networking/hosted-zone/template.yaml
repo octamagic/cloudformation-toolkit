@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+# A public Route 53 hosted zone — usually for a *delegated subdomain* whose parent
+# zone lives at another DNS provider (Cloudflare, a registrar). Creating the zone
+# here lets every other template that takes a HostedZoneId (acm-certificate's DNS
+# validation, dns-records' alias records, container-service) work unchanged, while
+# the parent domain stays where it is: the parent only needs four NS records
+# pointing the subdomain at the NameServers output.
+#
+# The zone is Retain: deleting it changes its name servers, and a parent still
+# delegating to the old ones sends every lookup for the subdomain nowhere.
+
+Description: >-
+  Public Route 53 hosted zone, typically a subdomain delegated from a parent domain
+  hosted elsewhere, with the name servers the parent must point at.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: Naming
+        Parameters:
+          - NamePrefix
+          - Environment
+      - Label:
+          default: Zone
+        Parameters:
+          - ZoneName
+          - ZoneComment
+
+Parameters:
+  NamePrefix:
+    Type: String
+    Description: >-
+      Prefix for every resource this stack names. Must be unique per account and
+      region, since physical names collide across stacks.
+    AllowedPattern: "^[a-z][a-z0-9-]{1,30}[a-z0-9]$"
+    ConstraintDescription: >-
+      3-32 characters, lowercase letters, digits and hyphens, starting with a
+      letter and ending with a letter or digit.
+
+  Environment:
+    Type: String
+    Description: Environment this stack belongs to. Used in names and tags.
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+
+  ZoneName:
+    Type: String
+    Description: >-
+      Domain the zone is authoritative for, e.g. app.example.com. No trailing dot.
+      For a delegated subdomain, the parent domain's DNS host must then carry NS
+      records for exactly this name, pointing at the NameServers output — until it
+      does, nothing in this zone resolves and certificate validation waits.
+    AllowedPattern: "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+    ConstraintDescription: A lowercase fully qualified domain name with no trailing dot, e.g. app.example.com.
+
+  ZoneComment:
+    Type: String
+    Description: >-
+      Note shown on the zone in the console. Worth saying where the parent domain
+      is hosted, since that is where the delegation has to be changed.
+    Default: ""
+
+Conditions:
+  HasComment: !Not [!Equals [!Ref ZoneComment, ""]]
+
+Resources:
+  HostedZone:
+    Type: AWS::Route53::HostedZone
+    # A replaced zone gets new name servers; the parent keeps delegating to the
+    # old ones and the subdomain silently stops resolving.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref ZoneName
+      HostedZoneConfig:
+        Comment: !If [HasComment, !Ref ZoneComment, !Sub "${NamePrefix} (${Environment}) - managed by cloudformation-toolkit"]
+      HostedZoneTags:
+        - Key: Name
+          Value: !Sub "${NamePrefix}-${Environment}"
+
+Outputs:
+  HostedZoneId:
+    Description: Zone ID, for acm-certificate, dns-records and container-service HostedZoneId.
+    Value: !Ref HostedZone
+
+  ZoneName:
+    Description: Domain the zone serves.
+    Value: !Ref ZoneName
+
+  NameServers:
+    Description: >-
+      Comma-separated name servers. Create one NS record per server at the parent
+      domain's DNS host, named exactly ZoneName.
+    Value: !Join [",", !GetAtt HostedZone.NameServers]
