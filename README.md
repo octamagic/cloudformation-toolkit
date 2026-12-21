@@ -116,6 +116,7 @@ together; none define resources inline.
 | [`networking/acm-certificate`](templates/networking/acm-certificate) | stable | DNS-validated ACM certificate with optional wildcard and extra SAN |
 | [`networking/cloudfront-distribution`](templates/networking/cloudfront-distribution) | stable | CloudFront distribution for a private S3 origin (OAC) or an HTTPS custom origin, with SPA and WAF hooks |
 | [`networking/dns-records`](templates/networking/dns-records) | stable | Route 53 alias or plain record with an optional health check |
+| [`networking/hosted-zone`](templates/networking/hosted-zone) | **experimental** | Public Route 53 zone, typically a subdomain delegated from a parent domain hosted elsewhere |
 
 #### Observability — alarms, dashboards
 
