@@ -83,7 +83,7 @@ See [`examples/basic`](examples/basic) for a parameter set you can deploy as-is.
 | `Environment` | Environment this cluster serves.<br>Allowed: `dev`, `staging`, `prod` | `String` | `dev` |
 | `DatabaseName` | Initial database created inside the cluster. | `String` | `appdb` |
 | `Engine` | Aurora engine.<br>Allowed: `aurora-postgresql`, `aurora-mysql` | `String` | `aurora-postgresql` |
-| `EngineVersion` | Engine version. Must be one that supports Serverless v2 - 13.6+ for PostgreSQL, 3.02.0+ for MySQL. Pin it: leaving it to the default means a new cluster can come up on a different major version than the last one. | `String` | `16.4` |
+| `EngineVersion` | Engine version. Must be one that supports Serverless v2 - 13.6+ for PostgreSQL, 3.02.0+ for MySQL. Pin it: leaving it to the default means a new cluster can come up on a different major version than the last one. | `String` | `17.12` |
 | `VpcId` | VPC the cluster lives in. | `AWS::EC2::VPC::Id` | **required** |
 | `SubnetIds` | Private subnets, at least two in different AZs. Aurora requires the subnet group to span multiple AZs even for a single instance. | `List<AWS::EC2::Subnet::Id>` | **required** |
 | `ClientSecurityGroupId` | Security group allowed to connect, typically a Fargate service's task security group. Ingress is granted to this group rather than to a CIDR, so access follows the workload rather than the address range. | `String` | **required** |

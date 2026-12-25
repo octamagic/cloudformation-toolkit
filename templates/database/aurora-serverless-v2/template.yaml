@@ -78,7 +78,7 @@ Parameters:
       Engine version. Must be one that supports Serverless v2 - 13.6+ for
       PostgreSQL, 3.02.0+ for MySQL. Pin it: leaving it to the default means a
       new cluster can come up on a different major version than the last one.
-    Default: "16.4"
+    Default: "17.12"
 
   VpcId:
     Type: AWS::EC2::VPC::Id

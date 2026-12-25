@@ -3,7 +3,7 @@
   { "ParameterKey": "Environment", "ParameterValue": "dev" },
   { "ParameterKey": "DatabaseName", "ParameterValue": "appdb" },
   { "ParameterKey": "Engine", "ParameterValue": "aurora-postgresql" },
-  { "ParameterKey": "EngineVersion", "ParameterValue": "16.4" },
+  { "ParameterKey": "EngineVersion", "ParameterValue": "17.12" },
   { "ParameterKey": "VpcId", "ParameterValue": "vpc-0123456789abcdef0" },
   { "ParameterKey": "SubnetIds", "ParameterValue": "subnet-0123456789abcdef0,subnet-0fedcba9876543210" },
   { "ParameterKey": "ClientSecurityGroupId", "ParameterValue": "sg-0123456789abcdef0" },
