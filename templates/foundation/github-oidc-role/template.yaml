@@ -53,16 +53,18 @@ Parameters:
 
   GitHubOrg:
     Type: String
-    Description: GitHub organisation or user that owns the repository.
-    AllowedPattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+    Description: >-
+      GitHub organisation or user that owns the repository. If the repository
+      uses immutable OIDC subjects, include the numeric id: "my-org@12345".
+    AllowedPattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,38}(@[0-9]+)?$"
 
   GitHubRepo:
     Type: String
     Description: >-
       Repository name, without the owner. The trust policy is scoped to exactly
       this repository - a wildcard here would let any repo in the org assume the
-      role.
-    AllowedPattern: "^[A-Za-z0-9._-]{1,100}$"
+      role. With immutable OIDC subjects, include the numeric id: "my-repo@67890".
+    AllowedPattern: "^[A-Za-z0-9._-]{1,100}(@[0-9]+)?$"
 
   AllowedBranch:
     Type: String

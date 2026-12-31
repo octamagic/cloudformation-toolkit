@@ -48,6 +48,17 @@ def test_org_and_repo_are_not_wildcardable(template) -> None:
     assert re.fullmatch(template.param("GitHubRepo")["AllowedPattern"], "cloudformation-toolkit")
 
 
+def test_org_and_repo_accept_immutable_subject_ids(template) -> None:
+    """GitHub can put permanent ids in the subject: repo:my-org@123/my-repo@456:…"""
+    import re
+
+    for name in ("GitHubOrg", "GitHubRepo"):
+        pattern = template.param(name)["AllowedPattern"]
+        assert re.fullmatch(pattern, "my-name@12345"), f"{name} must accept a numeric id"
+        for bad in ("my-name@*", "my-name@", "my-name@12*", "my-name@abc"):
+            assert not re.fullmatch(pattern, bad), f"{name} must reject {bad}"
+
+
 def test_pull_requests_are_not_trusted_by_default(template) -> None:
     assert template.default("AllowPullRequests") == "false", (
         "A pull request from a fork runs code its author controls. Trusting "

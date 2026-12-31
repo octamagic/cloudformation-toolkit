@@ -53,6 +53,12 @@ The subject is scoped from strongest to weakest:
 | `AllowedBranch` (default `main`) | `repo:org/repo:ref:refs/heads/main` | Supports a trailing wildcard, e.g. `release/*`. |
 | `AllowPullRequests` | `repo:org/repo:pull_request` | **Off by default.** A PR from a fork runs code its author controls, and this role can deploy. |
 
+Some repositories send *immutable* subjects, with numeric ids after the names
+(`repo:my-org@123/my-repo@456:…`). If AWS answers "Not authorized to perform
+sts:AssumeRoleWithWebIdentity", check with
+`gh api repos/<org>/<repo>/actions/oidc/customization/sub`; when
+`use_immutable_subject` is true, pass the names exactly as `sub_claim_prefix` shows them.
+
 For production, prefer `AllowedEnvironment` with a required reviewer over a
 branch match. A branch match is only as strong as your branch protection.
 
@@ -83,8 +89,8 @@ See [`examples/basic`](examples/basic) for a parameter set you can deploy as-is.
 |-----------|-------------|------|---------|
 | `NamePrefix` | Prefix for the role name. | `String` | **required** |
 | `Environment` | Environment this role deploys into.<br>Allowed: `dev`, `staging`, `prod` | `String` | `dev` |
-| `GitHubOrg` | GitHub organisation or user that owns the repository. | `String` | **required** |
-| `GitHubRepo` | Repository name, without the owner. The trust policy is scoped to exactly this repository - a wildcard here would let any repo in the org assume the role. | `String` | **required** |
+| `GitHubOrg` | GitHub organisation or user that owns the repository. If the repository uses immutable OIDC subjects, include the numeric id: "my-org@12345". | `String` | **required** |
+| `GitHubRepo` | Repository name, without the owner. The trust policy is scoped to exactly this repository - a wildcard here would let any repo in the org assume the role. With immutable OIDC subjects, include the numeric id: "my-repo@67890". | `String` | **required** |
 | `AllowedBranch` | Branch whose workflows may assume the role. Supports a trailing wildcard ("release/*"). Set to "*" only if you understand that it lets any branch, including one pushed by a fork-triggered workflow, deploy. | `String` | `main` |
 | `AllowedEnvironment` | GitHub Environment name whose jobs may assume the role, e.g. "production". This is the strongest scoping GitHub offers, because an environment can require a manual approval before the job runs. Leave empty to skip. | `String` | `""` |
 | `AllowPullRequests` | Let pull-request workflows assume the role. Off by default: a PR from a fork runs code the author controls, and this role can deploy.<br>Allowed: `true`, `false` | `String` | `false` |
