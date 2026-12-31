@@ -4,10 +4,22 @@ from __future__ import annotations
 
 
 def _attributes(template) -> dict:
+    """Unconditional attributes, by key (entries wrapped in Fn::If are skipped)."""
     return {
         entry["Key"]: entry["Value"]
         for entry in template.prop("LoadBalancer", "LoadBalancerAttributes")
+        if "Key" in entry
     }
+
+
+def _conditional_attributes(template) -> dict:
+    """Attributes wrapped whole in Fn::If, by key: {key: (condition, value, else)}."""
+    out = {}
+    for entry in template.prop("LoadBalancer", "LoadBalancerAttributes"):
+        if "Fn::If" in entry:
+            condition, then, otherwise = entry["Fn::If"]
+            out[then["Key"]] = (condition, then["Value"], otherwise)
+    return out
 
 
 # --- routing posture ---------------------------------------------------------
@@ -117,10 +129,14 @@ def test_idle_timeout_is_adjustable_well_past_the_default(template) -> None:
 def test_access_log_keys_disappear_together(template) -> None:
     attributes = _attributes(template)
     assert attributes["access_logs.s3.enabled"] == {"Fn::If": ["HasAccessLogs", "true", "false"]}
+    conditional = _conditional_attributes(template)
     for key in ("access_logs.s3.bucket", "access_logs.s3.prefix"):
-        assert attributes[key]["Fn::If"][2] == {"Ref": "AWS::NoValue"}, (
-            f"{key} with an empty value is rejected when logging is disabled."
-        )
+        # AWS::NoValue on Value alone leaves the Key behind, and ELB rejects an empty
+        # access_logs.s3.bucket: the whole entry must be conditional.
+        assert key not in attributes, f"{key} must not be sent unconditionally."
+        condition, _, otherwise = conditional[key]
+        assert condition == "HasAccessLogs"
+        assert otherwise == {"Ref": "AWS::NoValue"}
 
 
 def test_waf_association_is_opt_in(template) -> None:

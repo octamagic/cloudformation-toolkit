@@ -222,10 +222,18 @@ Resources:
           Value: "true"
         - Key: access_logs.s3.enabled
           Value: !If [HasAccessLogs, "true", "false"]
-        - Key: access_logs.s3.bucket
-          Value: !If [HasAccessLogs, !Ref AccessLogsBucket, !Ref "AWS::NoValue"]
-        - Key: access_logs.s3.prefix
-          Value: !If [HasAccessLogs, !Ref AccessLogsPrefix, !Ref "AWS::NoValue"]
+        # The whole entry goes away when logging is off: AWS::NoValue on Value alone leaves
+        # the Key, which ELB receives as an empty bucket and rejects.
+        - !If
+          - HasAccessLogs
+          - Key: access_logs.s3.bucket
+            Value: !Ref AccessLogsBucket
+          - !Ref "AWS::NoValue"
+        - !If
+          - HasAccessLogs
+          - Key: access_logs.s3.prefix
+            Value: !Ref AccessLogsPrefix
+          - !Ref "AWS::NoValue"
 
   # Port 80. With a certificate it redirects; without one it serves the same
   # deny-by-default 404 as the HTTPS listener.
